@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getAlbums, formatDate } from '../../lib/content';
+
+const albums = await getAlbums();
+---
+
+<Base title="Photos" description="Photo albums." wide>
+  <header class="page-header">
+    <h1>Photos</h1>
+    <p class="lead">Places, people and moments.</p>
+  </header>
+
+  {albums.length === 0 && <p class="muted">Albums coming soon.</p>}
+
+  <ul class="albums">
+    {albums.map((album) => (
+      <li>
+        <a href={`/photos/${album.id}/`}>
+          <Image src={album.cover!.image} alt="" width={600} height={450} fit="cover" />
+          <span class="title">{album.data.title}</span>
+          <span class="meta muted small">{formatDate(album.data.date)} · {album.photos.length} photos</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .albums { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.25rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .albums a { display: block; color: var(--text); text-decoration: none; }
+  .albums img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; margin-bottom: 0.6rem; }
+  .albums a:hover img { opacity: 0.92; }
+  .title { display: block; font-weight: 500; }
+  .meta { display: block; }
+</style>

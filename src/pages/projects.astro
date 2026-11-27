@@ -1,0 +1,70 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+// Featured projects first, then newest first.
+const entries = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.getTime() - a.data.date.getTime(),
+);
+const projects = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+
+const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+function period({ data }: CollectionEntry<'projects'>) {
+  if (data.when) return data.when;
+  if (!data.end) return month(data.date);
+  return `${month(data.date)} – ${data.end === 'present' ? 'Present' : month(data.end)}`;
+}
+---
+
+<Base title="Projects" description="Things I've built: FPGA acceleration, embedded firmware, OS kernels, verification and software.">
+  <header class="page-header">
+    <h1>Projects</h1>
+    <p class="lead">Things I've built, from FPGA accelerators and kernels to web apps.</p>
+  </header>
+
+  <ul class="projects">
+    {projects.map(({ entry, Content }) => {
+      const { title, context, tech, repo, link, linkLabel } = entry.data;
+      const href = repo ?? link;
+      return (
+        <li>
+          <div class="head">
+            <h2>{href ? <a href={href}>{title}</a> : title}</h2>
+            <span class="period muted small">{period(entry)}</span>
+          </div>
+          <p class="context muted small">{context}</p>
+          <div class="body"><Content /></div>
+          {tech.length > 0 && (
+            <ul class="tags" aria-label="Technologies">
+              {tech.map((t) => <li>{t}</li>)}
+            </ul>
+          )}
+          {(repo || link) && (
+            <ul class="link-row links small">
+              {repo && <li><a href={repo}>GitHub</a></li>}
+              {link && <li><a href={link}>{linkLabel}</a></li>}
+            </ul>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</Base>
+
+<style>
+  .projects { list-style: none; margin: 0; padding: 0; }
+  .projects > li { padding: 1.75rem 0; border-bottom: 1px solid var(--border); }
+  .projects > li:first-child { padding-top: 0; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .projects h2 { margin: 0; font-size: 1.15rem; }
+  .projects h2 a { color: var(--text); text-decoration: none; }
+  .projects h2 a:hover { color: var(--accent); }
+  .period { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .context { margin: 0.2rem 0 0.6rem; }
+  .body :global(p) { margin: 0.5rem 0; }
+  .body :global(ul) { margin: 0.5rem 0; padding-left: 1.25rem; }
+  .links { margin-top: 0.75rem; gap: 1rem; }
+  @media (max-width: 30rem) {
+    .head { flex-direction: column; gap: 0; }
+  }
+</style>

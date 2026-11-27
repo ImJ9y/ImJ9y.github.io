@@ -1,0 +1,97 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getAlbums, formatDate } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const albums = await getAlbums();
+  return albums.map((album) => ({ params: { album: album.id }, props: { album } }));
+}
+
+const { album } = Astro.props;
+const { Content } = await render(album);
+
+// A larger copy of each photo for the full-screen view.
+const photos = await Promise.all(
+  album.photos.map(async (photo) => ({
+    ...photo,
+    full: await getImage({ src: photo.image, width: Math.min(photo.image.width, 2000), format: 'webp', quality: 85 }),
+  })),
+);
+---
+
+<Base title={album.data.title} description={album.data.description} wide>
+  <header class="page-header">
+    <p class="small"><a href="/photos/">← All albums</a></p>
+    <h1>{album.data.title}</h1>
+    <p class="muted small">{formatDate(album.data.date)} · {photos.length} photos</p>
+    <div class="notes"><Content /></div>
+  </header>
+
+  <ul class="grid">
+    {photos.map((photo, i) => (
+      <li>
+        <a href={photo.full.src} data-index={i}>
+          <Image src={photo.image} alt="" widths={[400, 800]} sizes="(max-width: 40rem) 50vw, 20rem" />
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="viewer" aria-label="Photo viewer">
+    <img alt="" />
+    <button class="close" type="button" aria-label="Close">×</button>
+    <button class="prev" type="button" aria-label="Previous photo">‹</button>
+    <button class="next" type="button" aria-label="Next photo">›</button>
+  </dialog>
+</Base>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const img = dialog.querySelector('img')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.grid a')];
+  let current = 0;
+
+  const show = (i: number) => {
+    current = (i + links.length) % links.length;
+    img.src = links[current].href;
+  };
+
+  links.forEach((link, i) =>
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      show(i);
+      dialog.showModal();
+    }),
+  );
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector('.prev')!.addEventListener('click', () => show(current - 1));
+  dialog.querySelector('.next')!.addEventListener('click', () => show(current + 1));
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!dialog.open) return;
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+</script>
+
+<style>
+  .page-header h1 { margin-top: 0.5rem; }
+  .notes { max-width: var(--measure); }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+  .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+  .grid a:hover img { opacity: 0.92; }
+
+  .viewer { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+  .viewer::backdrop { background: rgb(0 0 0 / 0.9); }
+  .viewer img { max-width: 92vw; max-height: 90vh; width: auto; height: auto; position: absolute; inset: 0; margin: auto; }
+  .viewer button {
+    position: absolute; background: none; border: 0; color: #fff; font-size: 2.25rem; line-height: 1;
+    padding: 0.75rem 1rem; cursor: pointer; opacity: 0.75;
+  }
+  .viewer button:hover { opacity: 1; }
+  .close { top: 0.5rem; right: 0.5rem; }
+  .prev { left: 0.25rem; top: 50%; transform: translateY(-50%); }
+  .next { right: 0.25rem; top: 50%; transform: translateY(-50%); }
+</style>

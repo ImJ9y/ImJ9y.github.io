@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { site } from '../site.config';
+import { getPosts, getAlbums } from '../lib/content';
+
+const posts = (await getPosts()).slice(0, 3);
+const latestAlbum = (await getAlbums())[0];
+---
+
+<Base>
+  <section class="intro">
+    <h1>Hi, I'm Jay.</h1>
+    <p class="lead">
+      I'm an M.S. Computer Science and Engineering student at Santa Clara University, graduating May 2027. I work where
+      software meets hardware: FPGA acceleration, embedded firmware, OS kernels and production backend systems.
+    </p>
+    <p>
+      Working across both has taught me that the biggest performance gains often come from rethinking where
+      software and hardware meet, not from tuning either one in isolation.
+    </p>
+    <ul class="link-row">
+      <li><a href="/about/">More about me</a></li>
+      {site.links.github && <li><a href={site.links.github}>GitHub</a></li>}
+      {site.links.linkedin && <li><a href={site.links.linkedin}>LinkedIn</a></li>}
+      {site.links.email && <li><a href={`mailto:${site.links.email}`}>Email</a></li>}
+    </ul>
+  </section>
+
+  {posts.length > 0 && (
+    <section>
+      <h2>Recent writing</h2>
+      <PostList posts={posts} />
+      <p class="small"><a href="/blog/">All posts →</a></p>
+    </section>
+  )}
+
+  {latestAlbum && (
+    <section>
+      <h2>Latest photos</h2>
+      <a class="strip" href={`/photos/${latestAlbum.id}/`} aria-label={`Open album: ${latestAlbum.data.title}`}>
+        {latestAlbum.photos.slice(0, 3).map((photo) => (
+          <Image src={photo.image} alt="" width={400} height={400} fit="cover" />
+        ))}
+      </a>
+      <p class="small"><a href={`/photos/${latestAlbum.id}/`}>{latestAlbum.data.title}</a> · <a href="/photos/">All albums →</a></p>
+    </section>
+  )}
+</Base>
+
+<style>
+  .intro { margin: 3.5rem 0 1rem; }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .strip img { aspect-ratio: 1; object-fit: cover; border-radius: 6px; width: 100%; }
+  .strip:hover img { opacity: 0.92; }
+</style>

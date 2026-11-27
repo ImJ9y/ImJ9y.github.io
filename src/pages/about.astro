@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const experience = [
+  {
+    role: 'Software Developer',
+    org: 'Itineris',
+    dates: 'Apr 2023 – Present',
+    note: 'Dynamics 365 billing platform serving NYC DEP. Shipped 100+ features across 20 releases with zero rollbacks, and cut deployment time from 45 to 10 minutes with Python and PowerShell automation.',
+  },
+  {
+    role: 'FPGA Research Assistant',
+    org: 'Santa Clara University',
+    dates: 'Jun 2026 – Present',
+    note: 'Line-buffer layer fusion for FPGA CNN acceleration, with Prof. Radhika S. Grover. First-author paper accepted to IEEE MCSoC-2026.',
+  },
+  {
+    role: 'Backend Software Engineer',
+    org: 'fAIshion.ai',
+    dates: 'Sep 2025 – May 2026',
+    note: 'Core image generation for a virtual try-on app. Cut generation time from 40 s to 15 s with a 100% success rate, built multi-provider failover, and migrated production MongoDB to Atlas with zero data loss.',
+  },
+  {
+    role: 'LLM Research Assistant',
+    org: 'Santa Clara University',
+    dates: 'Nov 2025 – Mar 2026',
+    note: 'Evaluation pipelines for multilingual detection of AI-generated text.',
+  },
+];
+
+const education = [
+  {
+    degree: 'M.S., Computer Science and Engineering',
+    school: 'Santa Clara University',
+    dates: 'May 2027',
+    note: 'Computer architecture, operating systems, algorithms, ML acceleration on FPGAs, embedded systems, design for testability.',
+  },
+  {
+    degree: 'B.B.A., Management Information Systems',
+    school: 'University of Georgia',
+    dates: '2020',
+    note: "Programming, data management and analytics, network-based app development, systems analysis and design. Dean's List.",
+  },
+];
+---
+
+<Base title="About">
+  <header class="page-header">
+    <h1>About</h1>
+    <p class="lead">A little more about me.</p>
+  </header>
+
+  <h2>Background</h2>
+  <p>
+    I started in business, with a B.B.A. in Management Information Systems from the University of Georgia, and
+    have spent 4+ years shipping production software across enterprise retail, utility billing and AI products.
+    That included order-fulfillment integrations behind brands like Under Armour, Michael Kors and Skechers, a
+    billing platform serving NYC DEP, and the image-generation backend of an AI try-on app.
+  </p>
+  <p>
+    Along the way I went back to school to rebuild my foundation in hardware–software systems. I'm now an M.S.
+    Computer Science and Engineering student at Santa Clara University, working on FPGA acceleration research,
+    embedded firmware and operating system kernels. My first-author paper was accepted to IEEE MCSoC-2026.
+  </p>
+
+  <h2>Now</h2>
+  <ul>
+    <li>Taking Embedded Systems and Advanced Operating Systems; Distributed Systems and Machine Learning next quarter</li>
+    <li>Building a smart parcel locker on STM32 with FreeRTOS</li>
+    <li>Debugging and extending an eBPF LSM file-access policy in a live Linux kernel</li>
+    <li>Open to systems, embedded/firmware, FPGA, software and AI infrastructure roles</li>
+  </ul>
+
+  <h2>Outside of work</h2>
+  <p>
+    When I'm away from the keyboard, I'm usually traveling somewhere new, hunting down good food, lifting
+    weights, or out playing golf or soccer.
+  </p>
+
+  <h2>Experience</h2>
+  <ul class="timeline">
+    {experience.map((item) => (
+      <li>
+        <div class="row">
+          <span><strong>{item.role}</strong> · {item.org}</span>
+          <span class="muted small dates">{item.dates}</span>
+        </div>
+        <p class="muted">{item.note}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2>Education</h2>
+  <ul class="timeline">
+    {education.map((item) => (
+      <li>
+        <div class="row">
+          <strong>{item.degree}</strong>
+          {item.dates && <span class="muted small dates">{item.dates}</span>}
+        </div>
+        <p class="muted">{item.school}</p>
+        {item.note && <p class="muted small">{item.note}</p>}
+      </li>
+    ))}
+  </ul>
+
+  <h2>Elsewhere</h2>
+  <ul class="link-row">
+    {site.links.github && <li><a href={site.links.github}>GitHub</a></li>}
+    {site.links.linkedin && <li><a href={site.links.linkedin}>LinkedIn</a></li>}
+    {site.links.email && <li><a href={`mailto:${site.links.email}`}>Email</a></li>}
+  </ul>
+</Base>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .dates { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .timeline p { margin: 0.25rem 0 0; font-size: 0.95rem; }
+</style>
